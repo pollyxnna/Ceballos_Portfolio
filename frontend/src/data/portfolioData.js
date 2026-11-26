@@ -3,7 +3,7 @@ export const personalInfo = {
   name: "Pauline Mae A. Ceballos",
   firstName: "Pauline Mae",
   title: "Computer Science Student | Aspiring UI/UX and Creative Designer",
-  location: "Laguna, Philippines",
+  location: "Cabuyao, Laguna, Philippines",
   email: "paulinemaeceballos@gmail.com", // Add your professional email
   introduction:
     "I am a Computer Science student passionate about creating meaningful digital experiences through thoughtful design and technology. ",
