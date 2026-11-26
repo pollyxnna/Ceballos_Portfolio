@@ -441,7 +441,8 @@ button {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 27px;
+  gap: 24px;
+  padding: 30px;
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -471,12 +472,19 @@ button {
   font-size: 20px;
   letter-spacing: -0.5px;
   line-height: 1.4;
+  margin: 12px 0 14px;
 }
 
 .project-card-content p {
   color: var(--muted);
   font-size: 12px;
-  line-height: 1.8;
+  line-height: 1.9;
+  margin: 0;
+}
+
+.project-tags {
+  gap: 10px;
+  margin-top: 22px;
 }
 
 .project-tags,
