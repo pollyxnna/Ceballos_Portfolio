@@ -3,36 +3,60 @@ import { useState } from 'react'
 import { Mail, MapPin, Send, Code2, BriefcaseBusiness } from 'lucide-react'
 import { personalInfo } from '../data/portfolioData'
 
+const initialForm = {
+  name: '',
+  email: '',
+  subject: '',
+  message: ''
+}
+
 export default function Contact() {
-  const [form, setForm] = useState({
-    name: '',
-    email: '',
-    subject: '',
-    message: ''
-  })
+  const [form, setForm] = useState(initialForm)
+  const [submissionStatus, setSubmissionStatus] = useState('idle')
 
   const handleChange = (event) => {
-    setForm({
-      ...form,
+    setForm(currentForm => ({
+      ...currentForm,
       [event.target.name]: event.target.value
-    })
+    }))
+    if (submissionStatus !== 'sending') {
+      setSubmissionStatus('idle')
+    }
   }
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
 
-    if (!personalInfo.email) {
-      alert('Please configure your professional email first.')
+    const endpoint = import.meta.env.VITE_FORMSPREE_ENDPOINT
+    if (!endpoint) {
+      setSubmissionStatus('unconfigured')
       return
     }
 
-    const subject = encodeURIComponent(form.subject)
-    const body = encodeURIComponent(
-      `Name: ${form.name}\nEmail: ${form.email}\n\n${form.message}`
-    )
+    setSubmissionStatus('sending')
 
-    window.location.href =
-      `mailto:${personalInfo.email}?subject=${subject}&body=${body}`
+    try {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(form)
+      })
+
+      if (!response.ok) {
+        console.error(`Formspree rejected the message (HTTP ${response.status}).`)
+        setSubmissionStatus('error')
+        return
+      }
+
+      setForm(initialForm)
+      setSubmissionStatus('success')
+    } catch (error) {
+      console.error('Could not send the contact form message:', error)
+      setSubmissionStatus('error')
+    }
   }
 
   return (
@@ -127,13 +151,37 @@ export default function Contact() {
             required
           />
 
-          <button className="button button-primary" type="submit">
-            Send message <Send size={16} />
+          <button
+            className="button button-primary"
+            type="submit"
+            disabled={submissionStatus === 'sending'}
+          >
+            {submissionStatus === 'sending' ? 'Sending...' : 'Send message'}
+            <Send size={16} />
           </button>
 
-          <p className="form-note">
-            This currently opens your email application.
-          </p>
+          {submissionStatus !== 'idle' && (
+            <p
+              className="form-note"
+              role={submissionStatus === 'error' ? 'alert' : 'status'}
+              aria-live="polite"
+            >
+              {submissionStatus === 'sending' && 'Sending your message...'}
+              {submissionStatus === 'success' && 'Thanks! Your message has been sent.'}
+              {submissionStatus === 'unconfigured' && (
+                <>
+                  The contact form is not configured yet. Please email{' '}
+                  <a href={`mailto:${personalInfo.email}`}>{personalInfo.email}</a>.
+                </>
+              )}
+              {submissionStatus === 'error' && (
+                <>
+                  Your message could not be sent. Please try again or email{' '}
+                  <a href={`mailto:${personalInfo.email}`}>{personalInfo.email}</a>.
+                </>
+              )}
+            </p>
+          )}
         </form>
       </div>
     </section>
